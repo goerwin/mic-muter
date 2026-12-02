@@ -39,11 +39,9 @@ make release VERSION=1.2.3         # Build a universal DMG
 
 ## Releases
 
-Run `make release-patch`, `make release-minor`, or `make release-major` to preview and confirm a version tag push. Keep the working tree clean first. You can also run **Release** from the Actions tab with a tag.
+From a clean `main` that's pushed, run `make release-patch`, `make release-minor` or `make release-major`. It previews the release notes and, after you confirm, pushes the version tag. GitHub Actions then publishes `MicMuter-<version>.dmg`, its `SHA256SUMS` and the signed `appcast.xml` that Sparkle checks for updates.
 
-Pushing a `vMAJOR.MINOR.PATCH` tag publishes `MicMuter-<version>.dmg`, `MicMuter-<version>-SHA256SUMS`, and `appcast.xml`. Verify the DMG with `shasum -c MicMuter-<version>-SHA256SUMS`.
-
-GitHub Actions needs the repository secrets `MAC_APP_CERTIFICATE`, `MAC_BUILD_CERTIFICATE_BASE64`, `MAC_BUILD_CERTIFICATE_BASE64_PASSWORD`, and `SPARKLE_PRIVATE_KEY` to publish releases.
+The release runs the shared [Mac release workflow](https://github.com/goerwin/dotfiles#mac-releases), which lists the repository secrets it needs.
 
 ## License
 

@@ -6,7 +6,6 @@ on:
   pull_request:
 
 concurrency:
-  # Shared with release.yml, which cancels CI when it builds the same commit.
   group: mac-${{ github.sha }}
 
 permissions:

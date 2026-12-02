@@ -11,8 +11,10 @@ APP_SOURCE := $(DERIVED_DATA)/Build/Products/Release/$(APP_NAME).app
 # Set by CI from git tag. Default keeps `make release` working.
 VERSION ?= 1.0.0
 CODE_SIGNING_IDENTITY ?=
-CODE_SIGN_STYLE ?=
-DEVELOPMENT_TEAM ?=
+# A release signed with CODE_SIGNING_IDENTITY (CI) signs manually, for the personal team.
+CODE_SIGN_STYLE ?= $(if $(strip $(CODE_SIGNING_IDENTITY)),Manual)
+DEVELOPMENT_TEAM ?= $(if $(strip $(CODE_SIGNING_IDENTITY)),PCZ58H68H5)
+DOTFILES_DIR ?= $(HOME)/Projects/dotfiles
 
 CODE_SIGNING_ARGS = $(if $(strip $(CODE_SIGNING_IDENTITY)),CODE_SIGN_IDENTITY="$(CODE_SIGNING_IDENTITY)") \
 	$(if $(strip $(CODE_SIGN_STYLE)),CODE_SIGN_STYLE="$(CODE_SIGN_STYLE)") \
@@ -49,16 +51,10 @@ release:
 	@mkdir -p "$(BUILD_DIR)/SwiftPMModuleCache" "$(BUILD_DIR)/ClangModuleCache"
 	$(XCODEBUILD) -configuration Release ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO MARKETING_VERSION="$(VERSION)" CURRENT_PROJECT_VERSION="$(VERSION)" $(CODE_SIGNING_ARGS) build
 	@test -d "$(APP_SOURCE)" || { echo "expected an app at $(APP_SOURCE)" >&2; exit 1; }
-	DIST_DIR="$(DIST_DIR)" ./Scripts/make-dmg.sh "$(APP_SOURCE)"
+	"$(DOTFILES_DIR)/lib/mac-release/dmg.zsh" "$(APP_SOURCE)" "$(DIST_DIR)"
 
-release-patch:
-	./Scripts/release.sh patch
-
-release-minor:
-	./Scripts/release.sh minor
-
-release-major:
-	./Scripts/release.sh major
+release-patch release-minor release-major:
+	"$(DOTFILES_DIR)/lib/mac-release/tag.zsh" $(@:release-%=%)
 
 clean:
 	rm -rf "$(BUILD_DIR)" "$(DIST_DIR)"
