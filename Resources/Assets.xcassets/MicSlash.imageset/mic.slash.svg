@@ -9,7 +9,7 @@
   <g fill="none" stroke="black" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
     <g mask="url(#gap)">
       <rect x="6.5" y="1.6" width="5" height="8.6" rx="2.5"/>
-      <path d="M4.4 7.4v.4a4.6 4.6 0 0 0 9.2 0v-.4M9 12.4v3.8"/>
+      <path d="M4.4 7.4v.4a4.6 4.6 0 0 0 9.2 0v-.4M9 12.4v3.8M6.4 16.2h5.2"/>
     </g>
     <path d="M3.2 16L15.8 2" stroke-width="1.8"/>
   </g>
