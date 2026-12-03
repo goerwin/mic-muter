@@ -28,7 +28,7 @@ XCODEBUILD = SWIFTPM_MODULECACHE_OVERRIDE="$(CURDIR)/$(BUILD_DIR)/SwiftPMModuleC
 	-clonedSourcePackagesDirPath "$(SOURCE_PACKAGES)" \
 	CLANG_MODULE_CACHE_PATH="$(CURDIR)/$(BUILD_DIR)/ClangModuleCache"
 
-.PHONY: build test lint install release release-patch release-minor release-major clean
+.PHONY: build test lint install icons release release-patch release-minor release-major clean
 
 build:
 	@mkdir -p "$(BUILD_DIR)/SwiftPMModuleCache" "$(BUILD_DIR)/ClangModuleCache"
@@ -47,6 +47,9 @@ install:
 	./Scripts/install.zsh
 
 # Build universal Release .app and package into $(DIST_DIR) as MicMuter-$(VERSION).dmg.
+icons:
+	Scripts/make-icons.zsh
+
 release:
 	@mkdir -p "$(BUILD_DIR)/SwiftPMModuleCache" "$(BUILD_DIR)/ClangModuleCache"
 	$(XCODEBUILD) -configuration Release ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO MARKETING_VERSION="$(VERSION)" CURRENT_PROJECT_VERSION="$(VERSION)" $(CODE_SIGNING_ARGS) build

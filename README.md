@@ -34,6 +34,7 @@ make build                         # Build the app
 make test                          # Run core tests and the icon smoke test
 make lint                          # Check Swift formatting
 make install                       # Build and install the app
+make icons                         # Render the app icon from Resources/MicMuterIcon.svg
 make release VERSION=1.2.3         # Build a universal DMG
 ```
 
