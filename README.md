@@ -6,6 +6,8 @@
 
 A menu bar app for muting and unmuting your selected microphone with a click or keyboard shortcut.
 
+Website: https://goerwin.github.io/mic-muter/
+
 ## Features
 
 - Choose an input device or follow System Default.
