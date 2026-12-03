@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mic Muter - mute the mic, not just the meeting</title>
+<meta name="description" content="A tiny Mac menu bar app that mutes your microphone for every app at once, with a click or a shortcut.">
+<meta property="og:title" content="Mic Muter - mute the mic, not just the meeting">
+<meta property="og:description" content="A tiny Mac menu bar app that mutes your microphone for every app at once, with a click or a shortcut.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+/* Layout: the app icon's dark tile and indigo, with coral only for "off". The hero is a real button: press it and everything goes quiet. */
+:root {
+  --bg: #131317;
+  --deep: #0d0d10;
+  --panel: #1b1c22;
+  --line: #2a2b33;
+  --fg: #eef0f7;
+  --muted: #9296a6;
+  --accent: #7c83ff;
+  --accent-soft: #b9bdff;
+  --off: #ff7a7f;
+  --off-soft: #ffb38e;
+  --display: "Outfit", -apple-system, system-ui, sans-serif;
+  --text: "DM Sans", -apple-system, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { background: var(--bg); color: var(--fg); font: 400 17px/1.6 var(--text); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.in { max-width: 1060px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+kbd { font: 600 0.85em var(--text); padding: 2px 8px; border-radius: 7px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line); white-space: nowrap; }
+
+nav.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px; }
+nav.top .name { display: flex; align-items: center; gap: 10px; font: 600 19px var(--display); text-decoration: none; }
+nav.top .name svg { width: 34px; height: 34px; }
+nav.top .links { display: flex; gap: 22px; color: var(--muted); font-weight: 500; font-size: 15px; }
+nav.top .links a { text-decoration: none; }
+nav.top .links a:hover { color: var(--fg); }
+
+.btn { display: inline-flex; align-items: center; padding: 13px 24px; border-radius: 999px; background: var(--fg); color: var(--deep); font: 600 16px var(--text); text-decoration: none; transition: transform .15s; }
+.btn:hover { transform: translateY(-1px); }
+.meta { color: var(--muted); font-size: 14px; }
+
+/* Hero */
+.hero { text-align: center; padding-block: 48px 0; display: grid; justify-items: center; gap: 20px; }
+.hero h1 { margin: 0; font: 700 clamp(40px, 7vw, 80px)/1 var(--display); letter-spacing: -0.035em; text-wrap: balance; max-width: 14ch; }
+.hero p { margin: 0; max-width: 40ch; font-size: 20px; color: var(--muted); }
+.hero .cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; margin-top: 8px; }
+
+/* The desk: a menu bar, the big button, a HUD and the call apps */
+.desk { position: relative; margin-top: 52px; border-radius: 26px; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(90% 70% at 50% 0%, #2a2d55 0%, #18191f 55%, var(--deep) 100%); transition: background .5s; }
+.desk.muted { background: radial-gradient(90% 70% at 50% 0%, #46262c 0%, #1c1719 55%, var(--deep) 100%); }
+.menubar { height: 30px; display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 16px; background: rgb(255 255 255 / .07); font-size: 12.5px; color: var(--muted); }
+.mb { width: 22px; height: 18px; display: grid; place-items: center; border-radius: 5px; }
+.mb svg { width: 14px; height: 14px; }
+.stagebody { display: grid; justify-items: center; gap: 22px; padding: 56px 20px 40px; position: relative; }
+.big { position: relative; width: 168px; height: 168px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: var(--deep); background: radial-gradient(circle at 50% 30%, #ffffff, #dfe1ff); box-shadow: 0 0 0 10px rgb(255 255 255 / .06), 0 24px 50px -10px rgb(0 0 0 / .55), inset 0 -6px 0 rgb(0 0 0 / .12); transition: transform .12s, box-shadow .3s, background .3s; }
+.big:active { transform: scale(.96); box-shadow: 0 0 0 10px rgb(255 255 255 / .06), 0 12px 30px -10px rgb(0 0 0 / .55), inset 0 -2px 0 rgb(0 0 0 / .12); }
+.big svg { width: 74px; height: 74px; }
+.desk.muted .big { background: radial-gradient(circle at 50% 30%, var(--off-soft), var(--off)); box-shadow: 0 0 0 10px rgb(255 122 127 / .14), 0 24px 50px -10px rgb(0 0 0 / .55), inset 0 -6px 0 rgb(0 0 0 / .12); }
+.press { font-size: 14px; color: var(--muted); }
+.hud { position: absolute; left: 50%; top: 50px; width: 260px; padding: 22px 20px 18px; border-radius: 22px; background: rgb(19 19 23 / .84); backdrop-filter: blur(14px); border: 1px solid rgb(255 255 255 / .12); display: grid; justify-items: center; gap: 6px; transform: translate(-50%, 8px) scale(.96); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; }
+.hud.show { opacity: 1; transform: translate(-50%, 0); }
+.hud svg { width: 48px; height: 48px; color: #fff; }
+.hud b { font: 600 22px var(--display); }
+.hud span { font-size: 13px; color: var(--muted); }
+.apps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-top: 10px; }
+.app { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--fg); }
+.app i { width: 16px; height: 16px; display: grid; place-items: center; color: var(--accent-soft); transition: color .25s; }
+.app i svg { width: 16px; height: 16px; }
+.desk.muted .app i { color: var(--off); }
+.applabel { font-size: 13px; color: var(--muted); }
+
+section.blk { padding-block: 120px 0; }
+section.blk h2 { margin: 0; font: 700 clamp(30px, 4.6vw, 52px)/1.04 var(--display); letter-spacing: -0.03em; max-width: 17ch; text-wrap: balance; }
+section.blk .lead { margin: 18px 0 0; max-width: 54ch; color: var(--muted); font-size: 19px; }
+
+/* How it mutes */
+.how { display: grid; grid-template-columns: 1fr 1fr; margin-top: 48px; border-top: 1px solid var(--line); }
+.how > div { padding: 28px 32px 0 0; display: grid; gap: 8px; align-content: start; }
+.how > div + div { padding-left: 32px; border-left: 1px solid var(--line); }
+.how h3 { margin: 0; font: 600 22px var(--display); }
+.how p { margin: 0; color: var(--muted); }
+.how .tag { font-size: 14px; font-weight: 500; color: var(--accent); }
+
+/* States */
+.states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px 40px; margin-top: 48px; }
+.state { display: grid; grid-template-columns: 30px 1fr; gap: 2px 14px; align-items: start; }
+.state svg { grid-row: span 2; width: 24px; height: 24px; margin-top: 2px; color: var(--fg); }
+.state.off svg { color: var(--off); }
+.state.warn svg { color: var(--muted); }
+.state b { font: 600 17px var(--display); }
+.state span { color: var(--muted); font-size: 15px; }
+
+/* Privacy */
+.privacy { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; margin-top: 44px; }
+.zeros { display: grid; gap: 14px; }
+.zero { display: flex; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.zero b { font: 700 52px/1 var(--display); letter-spacing: -0.03em; min-width: 1.4em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.zero span { color: var(--muted); }
+.zero span strong { color: var(--fg); font-weight: 600; }
+.privacy ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.privacy li { color: var(--muted); }
+
+/* Features */
+.feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 40px; margin: 40px 0 0; padding: 0; list-style: none; }
+.feats li { padding: 14px 0; border-top: 1px solid var(--line); font-size: 17px; }
+
+.end { margin-top: 140px; display: grid; justify-items: center; text-align: center; gap: 18px; }
+.end h2 { margin: 0; font: 700 clamp(34px, 5.4vw, 60px)/1 var(--display); letter-spacing: -0.035em; }
+.end p { margin: 0; max-width: 52ch; color: var(--muted); font-size: 15px; }
+footer { margin-top: 96px; padding-block: 28px 48px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; }
+footer a { text-decoration: none; }
+
+@media (max-width: 820px) {
+  .how, .privacy { grid-template-columns: 1fr; }
+  .how > div, .how > div + div { padding: 24px 0 0; border-left: 0; }
+  .states, .feats { grid-template-columns: 1fr; }
+  .big { width: 140px; height: 140px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk, .big, .hud, .app i { transition: none; }
+}
+</style>
+<style>body { margin: 0; } img { max-width: 100%; }</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mic" viewBox="2 0.6 14 16.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="1.6" width="5" height="8.6" rx="2.5"/><path d="M4.4 7.4v.4a4.6 4.6 0 0 0 9.2 0v-.4M9 12.4v3.8M6.4 16.2h5.2"/></symbol>
+  <symbol id="micoff" viewBox="2 0.6 14 16.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="18" height="18"><rect width="18" height="18" fill="#fff"/><path d="M3.2 16L15.8 2" stroke="#000" stroke-width="3.6" stroke-linecap="round"/></mask><g mask="url(#gap)"><rect x="6.5" y="1.6" width="5" height="8.6" rx="2.5"/><path d="M4.4 7.4v.4a4.6 4.6 0 0 0 9.2 0v-.4M9 12.4v3.8M6.4 16.2h5.2"/></g><path d="M3.2 16L15.8 2" stroke-width="1.8"/></symbol>
+  <symbol id="micq" viewBox="2 0.6 14 16.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="1.6" width="5" height="8.6" rx="2.5" stroke-dasharray="2 1.6"/><path d="M4.4 7.4v.4a4.6 4.6 0 0 0 9.2 0v-.4M9 12.4v3.8M6.4 16.2h5.2"/></symbol>
+</svg>
+
+<div class="in">
+  <nav class="top">
+    <a class="name" href="#"><svg viewBox="100 100 824 824" aria-hidden="true"><rect x="100" y="100" width="824" height="824" rx="185" fill="#1f2026"/><g fill="none" stroke-linecap="round"><path d="M205 352H420" stroke="#e9eef7" stroke-width="38"/><path d="M255 440H420" stroke="#e9eef7" stroke-width="38" opacity=".7"/><path d="M305 528H420" stroke="#e9eef7" stroke-width="38" opacity=".42"/><rect x="532" y="236" width="150" height="300" rx="75" fill="#7c83ff" fill-opacity=".16" stroke="#7c83ff" stroke-width="44"/><path d="M477 452v14a130 130 0 0 0 260 0v-14M607 596V742M532 752H682" stroke="#e9eef7" stroke-width="38"/></g></svg>Mic Muter</a>
+    <div class="links"><a href="#privacy">Privacy</a><a href="#install">Install</a><a href="https://github.com/goerwin/mic-muter">GitHub</a></div>
+  </nav>
+
+  <header class="hero">
+    <h1>Mute the mic, not just the meeting.</h1>
+    <p>A tiny menu bar app that mutes your microphone for every app at once, with a click or a shortcut.</p>
+    <div class="cta">
+      <a class="btn" href="https://github.com/goerwin/mic-muter/releases/latest">Download for Mac</a>
+      <span class="meta" data-version>free, macOS 14+</span>
+    </div>
+  </header>
+
+  <div class="desk" id="desk">
+    <div class="menubar" aria-hidden="true"><span>Wed 9:41</span><span class="mb" id="mb"><svg><use href="#mic"/></svg></span></div>
+    <div class="stagebody">
+      <button class="big" id="big" aria-pressed="false" aria-label="Mute the microphone">
+        <svg><use href="#mic" id="bigicon"/></svg>
+      </button>
+      <div class="press">Click it, or press <kbd>M</kbd>. In the app, you pick the shortcut.</div>
+      <div class="apps" aria-hidden="true">
+        <div class="app"><i><svg><use href="#mic" id="u1"/></svg></i>Zoom</div>
+        <div class="app"><i><svg><use href="#mic"/></svg></i>Google Meet</div>
+        <div class="app"><i><svg><use href="#mic"/></svg></i>Slack huddle</div>
+        <div class="app"><i><svg><use href="#mic"/></svg></i>Discord</div>
+        <div class="app"><i><svg><use href="#mic"/></svg></i>FaceTime</div>
+      </div>
+      <div class="applabel" id="applabel">Every app hears your microphone.</div>
+      <div class="hud" id="hud" aria-hidden="true"><svg><use href="#micoff" id="hudicon"/></svg><b id="hudtitle">Microphone OFF</b><span>MacBook Pro Microphone</span></div>
+    </div>
+  </div>
+
+  <section class="blk">
+    <h2>It mutes the microphone itself.</h2>
+    <p class="lead">Call apps each have their own mute button, in their own place. Mic Muter goes one level down, so every app hears the same silence, and you never hunt for the right window.</p>
+    <div class="how">
+      <div><span class="tag">Most microphones</span><h3>Flips the mic's own mute switch</h3><p>The microphone's own mute control, on the mic you pick or whichever one is the System Default.</p></div>
+      <div><span class="tag">Mics without one</span><h3>Turns the input level to zero</h3><p>Mic Muter saves the level first, then puts it back exactly when you unmute.</p></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2>Always know where you stand.</h2>
+    <p class="lead">The menu bar icon and the optional on-screen badge tell you the truth, including when something's off.</p>
+    <div class="states">
+      <div class="state"><svg><use href="#mic"/></svg><b>Microphone ON</b><span>Apps can hear you.</span></div>
+      <div class="state off"><svg><use href="#micoff"/></svg><b>Microphone OFF</b><span>Muted, for every app.</span></div>
+      <div class="state off"><svg><use href="#micoff"/></svg><b>Input level is zero</b><span>Unmuted, but the level is all the way down.</span></div>
+      <div class="state warn"><svg><use href="#micq"/></svg><b>Mute state unknown</b><span>The mic didn't confirm the change. Click again to retry.</span></div>
+      <div class="state warn"><svg><use href="#micq"/></svg><b>Mute unavailable</b><span>This mic has no mute or level control macOS can change.</span></div>
+      <div class="state warn"><svg><use href="#micq"/></svg><b>Microphone unavailable</b><span>The mic you picked is disconnected.</span></div>
+    </div>
+  </section>
+
+  <section class="blk" id="privacy">
+    <h2>It never listens.</h2>
+    <div class="privacy">
+      <div class="zeros">
+        <div class="zero"><b>0</b><span><strong>audio</strong> captured, recorded or sent</span></div>
+        <div class="zero"><b>0</b><span><strong>permissions</strong> to grant: no Microphone, Accessibility or Input Monitoring access</span></div>
+        <div class="zero"><b>3.3</b><span><strong>MB</strong> download, native Swift</span></div>
+      </div>
+      <ul>
+        <li>It only reads your input devices' names and their mute and level controls.</li>
+        <li>Your chosen mic, settings and saved levels stay in your Mac's preferences.</li>
+        <li>No account, no Dock icon. It lives in the menu bar.</li>
+        <li>Open source, so you can check all of this yourself.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2>Small, and that's the point.</h2>
+    <ul class="feats"><li>Pick a mic, or follow System Default</li><li>Your own global shortcut</li><li>Optional on-screen badge</li><li>Launch at login</li><li>VoiceOver labels</li><li>Check for Updates built in</li></ul>
+  </section>
+
+  <div class="end" id="install">
+    <h2>Never wonder if you're muted again.</h2>
+    <a class="btn" href="https://github.com/goerwin/mic-muter/releases/latest">Download for Mac</a>
+    <p>Open the DMG and drag Mic Muter to Applications. If macOS blocks it, choose Open Anyway in System Settings, Privacy &amp; Security.</p>
+  </div>
+
+  <footer><span>Mic Muter, open source under the MIT license</span><a href="https://github.com/goerwin/mic-muter">github.com/goerwin/mic-muter</a></footer>
+</div>
+
+<script>
+const desk = document.getElementById("desk"), big = document.getElementById("big"), hud = document.getElementById("hud");
+const mb = document.querySelector("#mb use"), label = document.getElementById("applabel");
+const hudTitle = document.getElementById("hudtitle"), hudIcon = document.getElementById("hudicon");
+let muted = false, hideTimer;
+function toggle() {
+  muted = !muted;
+  desk.classList.toggle("muted", muted);
+  big.setAttribute("aria-pressed", muted);
+  big.setAttribute("aria-label", muted ? "Unmute the microphone" : "Mute the microphone");
+  mb.setAttribute("href", muted ? "#micoff" : "#mic");
+  document.getElementById("bigicon").setAttribute("href", muted ? "#micoff" : "#mic");
+  document.querySelectorAll(".app use").forEach(u => u.setAttribute("href", muted ? "#micoff" : "#mic"));
+  label.textContent = muted ? "Every app hears silence." : "Every app hears your microphone.";
+  hudTitle.textContent = muted ? "Microphone OFF" : "Microphone ON";
+  hudIcon.setAttribute("href", muted ? "#micoff" : "#mic");
+  hud.classList.add("show");
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => hud.classList.remove("show"), 1100);
+}
+big.addEventListener("click", toggle);
+document.addEventListener("keydown", e => {
+  if (e.key.toLowerCase() === "m" && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea/i.test(document.activeElement.tagName)) toggle();
+});
+// Shows the latest release's version; without a connection it just stays out.
+fetch("https://api.github.com/repos/goerwin/mic-muter/releases/latest").then(r => r.ok ? r.json() : null).then(j => {
+  if (j && j.tag_name) document.querySelectorAll("[data-version]").forEach(e => e.textContent = j.tag_name + ", " + e.textContent);
+}).catch(() => {});
+</script>
+</body>
+</html>
