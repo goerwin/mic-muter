@@ -13,4 +13,4 @@ permissions:
 
 jobs:
   site:
-    uses: goerwin/dotfiles/.github/workflows/pages.yml@main
+    uses: goerwin/dotfiles/.github/workflows/shared-pages.yml@main

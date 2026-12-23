@@ -13,3 +13,4 @@ jobs:
     uses: goerwin/dotfiles/.github/workflows/shared-ci.yml@main
     with:
       runner: macos-latest
+      run: make ci
