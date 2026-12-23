@@ -50,7 +50,8 @@ install:
 
 # Build universal Release .app and package into $(DIST_DIR) as MicMuter-$(VERSION).dmg.
 icons:
-	Scripts/make-icons.zsh
+	swift "$(DOTFILES_DIR)/lib/make-icons.swift" Resources/MicMuterIcon.svg \
+		--mac Resources/Assets.xcassets/AppIcon.appiconset --png 256:Resources/readme-icon.png
 
 release:
 	@mkdir -p "$(BUILD_DIR)/SwiftPMModuleCache" "$(BUILD_DIR)/ClangModuleCache"
