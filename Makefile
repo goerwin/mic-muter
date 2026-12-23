@@ -48,11 +48,11 @@ lint:
 install:
 	./Scripts/install.zsh
 
-# Build universal Release .app and package into $(DIST_DIR) as MicMuter-$(VERSION).dmg.
 icons:
 	swift "$(DOTFILES_DIR)/lib/make-icons.swift" Resources/MicMuterIcon.svg \
 		--mac Resources/Assets.xcassets/AppIcon.appiconset --png 256:Resources/readme-icon.png
 
+# Build universal Release .app and package into $(DIST_DIR) as MicMuter-$(VERSION).dmg.
 release:
 	@mkdir -p "$(BUILD_DIR)/SwiftPMModuleCache" "$(BUILD_DIR)/ClangModuleCache"
 	$(XCODEBUILD) -configuration Release ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO MARKETING_VERSION="$(VERSION)" CURRENT_PROJECT_VERSION="$(VERSION)" $(CODE_SIGNING_ARGS) build

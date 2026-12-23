@@ -1,22 +1,12 @@
 # Builds and publishes a release with the shared Mac release workflow in dotfiles.
-# make release-patch|minor|major pushes the tag. Run it from the Actions tab to
-# build a tag (and publish it again if checked), or without a tag to check that
-# the current branch builds.
+# make release-patch|minor|major pushes the tag. Running it from the Actions tab
+# only checks that the current branch builds.
 name: Release
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Tag to build, such as v1.2.0. Empty builds this branch without publishing.
-        required: false
-        type: string
-      publish:
-        description: Publish the GitHub release
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -29,3 +19,4 @@ jobs:
       runner: macos-latest
       app-name: Mic Muter
       checks: make ci
+      build: make release
