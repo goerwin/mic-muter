@@ -28,11 +28,14 @@ XCODEBUILD = SWIFTPM_MODULECACHE_OVERRIDE="$(CURDIR)/$(BUILD_DIR)/SwiftPMModuleC
 	-clonedSourcePackagesDirPath "$(SOURCE_PACKAGES)" \
 	CLANG_MODULE_CACHE_PATH="$(CURDIR)/$(BUILD_DIR)/ClangModuleCache"
 
-.PHONY: build test lint install icons release release-patch release-minor release-major clean
+.PHONY: ci build test lint install icons release release-patch release-minor release-major clean
 
 build:
 	@mkdir -p "$(BUILD_DIR)/SwiftPMModuleCache" "$(BUILD_DIR)/ClangModuleCache"
 	$(XCODEBUILD) -configuration "$(CONFIGURATION)" MIC_MUTER_BUILD_CHANNEL=Development build
+
+# What CI runs.
+ci: lint test build
 
 test:
 	@mkdir -p "$(BUILD_DIR)/SwiftPMModuleCache"

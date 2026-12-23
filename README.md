@@ -35,6 +35,7 @@ Requires Xcode and `swift-format`.
 make build                         # Build the app
 make test                          # Run core tests and the icon smoke test
 make lint                          # Check Swift formatting
+make ci                            # Run all of the above, as CI does
 make install                       # Build and install the app
 make icons                         # Render the app icon from Resources/MicMuterIcon.svg
 make release VERSION=1.2.3         # Build a universal DMG
