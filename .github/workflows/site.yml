@@ -3,7 +3,6 @@ name: Site
 on:
   push:
     branches: [main]
-    # site/ links to the icon.
     paths: [site/**, Resources/MicMuterIcon.svg, .github/workflows/site.yml]
   workflow_dispatch:
 

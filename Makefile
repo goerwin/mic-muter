@@ -34,7 +34,6 @@ build:
 	@mkdir -p "$(BUILD_DIR)/SwiftPMModuleCache" "$(BUILD_DIR)/ClangModuleCache"
 	$(XCODEBUILD) -configuration "$(CONFIGURATION)" MIC_MUTER_BUILD_CHANNEL=Development build
 
-# What CI runs.
 ci: lint test build
 
 test:

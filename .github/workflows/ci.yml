@@ -8,7 +8,6 @@ on:
 permissions:
   contents: read
 
-# Runs make ci.
 jobs:
   ci:
     uses: goerwin/dotfiles/.github/workflows/shared-ci.yml@main
