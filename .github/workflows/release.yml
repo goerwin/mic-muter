@@ -18,9 +18,6 @@ on:
         type: boolean
         default: false
 
-concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
-
 permissions:
   contents: write
 
@@ -29,7 +26,5 @@ jobs:
     uses: goerwin/dotfiles/.github/workflows/shared-mac-release.yml@main
     with:
       app-name: Mic Muter
-      tag: ${{ inputs.tag || (github.event_name == 'push' && github.ref_name) || '' }}
-      publish: ${{ github.event_name == 'push' || inputs.publish }}
-      checks: make lint test
+      checks: make ci
     secrets: inherit
