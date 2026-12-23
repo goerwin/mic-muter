@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  shared:
     secrets: inherit
     uses: goerwin/dotfiles/.github/workflows/shared-mac-release.yml@main
     with:

@@ -12,5 +12,5 @@ permissions:
   id-token: write
 
 jobs:
-  site:
+  shared:
     uses: goerwin/dotfiles/.github/workflows/shared-pages.yml@main

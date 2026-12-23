@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  shared:
     uses: goerwin/dotfiles/.github/workflows/shared-ci.yml@main
     with:
       runner: macos-latest
