@@ -25,6 +25,7 @@ jobs:
   release:
     uses: goerwin/dotfiles/.github/workflows/shared-mac-release.yml@main
     with:
+      runner: macos-latest
       app-name: Mic Muter
       checks: make ci
     secrets: inherit
