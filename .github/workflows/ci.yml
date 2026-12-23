@@ -12,3 +12,5 @@ permissions:
 jobs:
   ci:
     uses: goerwin/dotfiles/.github/workflows/shared-ci.yml@main
+    with:
+      runner: macos-latest
